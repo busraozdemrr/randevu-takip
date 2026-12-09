@@ -77,9 +77,80 @@ def verileri_kaydet(randevular):
         print(f"Kayıt hatası: {hata}")
 
 
+def tarih_saat_al():
+    tarih = input("Tarih (GG.AA.YYYY): ").strip()
+    saat = input("Saat (SS:DD): ").strip()
+    try:
+        zaman = datetime.strptime(f"{tarih} {saat}", "%d.%m.%Y %H:%M")
+        return zaman.strftime("%d.%m.%Y"), zaman.strftime("%H:%M"), zaman
+    except ValueError:
+        print("Hata: Geçersiz tarih veya saat biçimi! Örnek: 15.12.2026 ve 14:00")
+        return None, None, None
+
+
+def cakisma_var_mi(randevular, yeni_zaman):
+    for r in randevular:
+        if r.durum == "Aktif":
+            try:
+                mevcut_zaman = datetime.strptime(f"{r.tarih} {r.saat}", "%d.%m.%Y %H:%M")
+            except ValueError:
+                continue
+            if abs((yeni_zaman - mevcut_zaman).total_seconds()) < 3600:
+                return True
+    return False
+
+
+def randevu_ekle(randevular):
+    musteri_adi = input("Müşteri adı: ").strip()
+    if not musteri_adi:
+        print("Hata: Müşteri adı boş bırakılamaz.")
+        return
+
+    tarih, saat, zaman = tarih_saat_al()
+    if zaman is None:
+        return
+
+    if cakisma_var_mi(randevular, zaman):
+        print("Uyarı: Bu tarih ve saat aralığında (1 saat) başka bir aktif randevu var!")
+        return
+
+    print("\nHizmetler:")
+    for anahtar, (ad, ucret, _) in HIZMETLER.items():
+        print(f"  {anahtar}. {ad} - {ucret} TL")
+
+    secim = input("Hizmet numarası: ").strip()
+    if secim not in HIZMETLER:
+        print("Hata: Geçersiz hizmet seçimi.")
+        return
+
+    hizmet_adi, ucret, maliyet = HIZMETLER[secim]
+    yeni_numara = max((r.numara for r in randevular), default=0) + 1
+    yeni_randevu = HizmetRandevusu(yeni_numara, musteri_adi, tarih, saat, hizmet_adi, ucret, maliyet)
+
+    randevular.append(yeni_randevu)
+    verileri_kaydet(randevular)
+    print(f"Randevu eklendi: {yeni_randevu}")
+
+
 def programi_calistir():
     randevular = verileri_yukle()
-    print(f"{len(randevular)} kayıt yüklendi.")
+    islemler = {
+        "1": randevu_ekle,
+    }
+
+    while True:
+        print("\n=== SAĞLIKLI YAŞAM RANDEVU TAKİP SİSTEMİ ===")
+        print("1. Randevu Ekle")
+        print("0. Çıkış")
+
+        secim = input("Seçiminiz: ").strip()
+        if secim == "0":
+            print("Programdan çıkılıyor...")
+            break
+        elif secim in islemler:
+            islemler[secim](randevular)
+        else:
+            print("Hata: Geçersiz seçim!")
 
 
 if __name__ == "__main__":
