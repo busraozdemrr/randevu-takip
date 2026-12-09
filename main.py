@@ -132,15 +132,48 @@ def randevu_ekle(randevular):
     print(f"Randevu eklendi: {yeni_randevu}")
 
 
+def randevulari_listele(randevular):
+    if not randevular:
+        print("Kayıtlı randevu bulunmuyor.")
+        return
+    print("\n--- Tüm Randevular ---")
+    for r in randevular:
+        print(r)
+
+
+def kucuk_harf(metin):
+    return metin.replace("İ", "i").replace("I", "ı").lower()
+
+
+def randevu_ara(randevular):
+    aranan = kucuk_harf(input("Aranacak müşteri adı: ").strip())
+    if not aranan:
+        print("Hata: Arama metni boş bırakılamaz.")
+        return
+
+    bulunanlar = [r for r in randevular if aranan in kucuk_harf(r.musteri_adi)]
+    if not bulunanlar:
+        print("Eşleşen randevu bulunamadı.")
+        return
+
+    print("\n--- Arama Sonuçları ---")
+    for r in bulunanlar:
+        print(r)
+
+
 def programi_calistir():
     randevular = verileri_yukle()
     islemler = {
         "1": randevu_ekle,
+        "2": randevulari_listele,
+        "3": randevu_ara,
     }
 
     while True:
         print("\n=== SAĞLIKLI YAŞAM RANDEVU TAKİP SİSTEMİ ===")
         print("1. Randevu Ekle")
+        print("2. Randevuları Listele")
+        print("3. Randevu Ara")
         print("0. Çıkış")
 
         secim = input("Seçiminiz: ").strip()
