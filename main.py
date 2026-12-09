@@ -199,6 +199,39 @@ def randevu_tamamla(randevular):
     print(f"[{r.numara}] numaralı randevu tamamlandı olarak işaretlendi.")
 
 
+def gelir_kar_hesapla(randevular):
+    tamamlananlar = [r for r in randevular if r.durum == "Tamamlandı"]
+    if not tamamlananlar:
+        print("Henüz tamamlanmış randevu yok.")
+        return
+
+    ucretler = [r.ucret for r in tamamlananlar]
+    toplam_gelir = sum(ucretler)
+    toplam_kar = sum(r.kar_hesapla() for r in tamamlananlar)
+    kar_yuzdesi = (toplam_kar / toplam_gelir) * 100
+    ortalama_ucret = numpy.mean(ucretler)
+
+    print("\n--- Gelir ve Kâr Özeti ---")
+    print(f"Tamamlanan Randevu Sayısı : {len(tamamlananlar)}")
+    print(f"Toplam Gelir              : {toplam_gelir:.2f} TL")
+    print(f"Toplam Kâr                : {toplam_kar:.2f} TL")
+    print(f"Kâr Yüzdesi               : %{kar_yuzdesi:.2f}")
+    print(f"Ortalama Hizmet Ücreti    : {ortalama_ucret:.2f} TL")
+
+    tablo = pandas.DataFrame([
+        {"Hizmet": r.hizmet, "Gelir": r.ucret, "Kâr": r.kar_hesapla()}
+        for r in tamamlananlar
+    ])
+    ozet = tablo.groupby("Hizmet").agg(
+        Tamamlanan=("Gelir", "count"),
+        Gelir=("Gelir", "sum"),
+        Kar=("Kâr", "sum"),
+    ).rename(columns={"Gelir": "Gelir (TL)", "Kar": "Kâr (TL)"})
+
+    print("\n--- Hizmet Türüne Göre Dağılım ---")
+    print(ozet.to_string())
+
+
 def programi_calistir():
     randevular = verileri_yukle()
     islemler = {
@@ -207,6 +240,7 @@ def programi_calistir():
         "3": randevu_ara,
         "4": randevu_iptal_et,
         "5": randevu_tamamla,
+        "6": gelir_kar_hesapla,
     }
 
     while True:
@@ -216,6 +250,7 @@ def programi_calistir():
         print("3. Randevu Ara")
         print("4. Randevu İptal Et")
         print("5. Randevu Tamamla")
+        print("6. Gelir / Kâr Hesapla")
         print("0. Çıkış")
 
         secim = input("Seçiminiz: ").strip()
@@ -225,7 +260,7 @@ def programi_calistir():
         elif secim in islemler:
             islemler[secim](randevular)
         else:
-            print("Hata: Geçersiz seçim!")
+            print("Hata: Geçersiz seçim! Lütfen 0-6 arasında bir değer girin.")
 
 
 if __name__ == "__main__":
