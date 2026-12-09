@@ -161,12 +161,52 @@ def randevu_ara(randevular):
         print(r)
 
 
+def randevu_bul(randevular, mesaj):
+    try:
+        numara = int(input(mesaj).strip())
+    except ValueError:
+        print("Hata: Lütfen geçerli bir sayı girin.")
+        return None
+
+    for r in randevular:
+        if r.numara == numara:
+            return r
+    print("Hata: Bu numaraya sahip randevu bulunamadı.")
+    return None
+
+
+def randevu_iptal_et(randevular):
+    r = randevu_bul(randevular, "İptal edilecek randevu numarası: ")
+    if r is None:
+        return
+    if r.durum != "Aktif":
+        print(f"Uyarı: Bu randevu zaten '{r.durum}' durumunda.")
+        return
+    r.durum = "İptal"
+    verileri_kaydet(randevular)
+    print(f"[{r.numara}] numaralı randevu iptal edildi.")
+
+
+def randevu_tamamla(randevular):
+    r = randevu_bul(randevular, "Tamamlanacak randevu numarası: ")
+    if r is None:
+        return
+    if r.durum != "Aktif":
+        print(f"Uyarı: Sadece aktif randevular tamamlanabilir (Mevcut durum: {r.durum}).")
+        return
+    r.durum = "Tamamlandı"
+    verileri_kaydet(randevular)
+    print(f"[{r.numara}] numaralı randevu tamamlandı olarak işaretlendi.")
+
+
 def programi_calistir():
     randevular = verileri_yukle()
     islemler = {
         "1": randevu_ekle,
         "2": randevulari_listele,
         "3": randevu_ara,
+        "4": randevu_iptal_et,
+        "5": randevu_tamamla,
     }
 
     while True:
@@ -174,6 +214,8 @@ def programi_calistir():
         print("1. Randevu Ekle")
         print("2. Randevuları Listele")
         print("3. Randevu Ara")
+        print("4. Randevu İptal Et")
+        print("5. Randevu Tamamla")
         print("0. Çıkış")
 
         secim = input("Seçiminiz: ").strip()
